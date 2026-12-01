@@ -1,133 +1,813 @@
 <!DOCTYPE html>
-<html lang="en-us">
-  <head>
-    <meta charset="utf-8">
-    <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
-    <title>신구대학교 네트워크 프로그래밍 과제</title>
-    <link rel="shortcut icon" href="TemplateData/favicon.ico">
-    <link rel="stylesheet" href="TemplateData/style.css">
-  </head>
-  <body>
-    <div id="unity-container" class="unity-desktop">
-      <canvas id="unity-canvas" width=480 height=854 tabindex="-1"></canvas>
-      <div id="unity-loading-bar">
-        <div id="unity-logo"></div>
-        <div id="unity-progress-bar-empty">
-          <div id="unity-progress-bar-full"></div>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>딥 다이브 v1</title>
+  <style>
+    :root {
+      --bg-main: #0B1F3A;
+      --bg-sub: #123A5A;
+      --bg-teal: #0E5C63;
+      --bg-dark: #04101E;
+      --accent: #3CFFE1;
+      --text-main: #EBF4FA;
+      --text-muted: #9BB4CC;
+      --border-line: rgba(60, 255, 225, 0.16);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      background-color: var(--bg-main);
+      color: var(--text-main);
+      font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", "Segoe UI", sans-serif;
+      font-weight: 300;
+      line-height: 1.65;
+      word-break: keep-all;
+      overflow-x: hidden;
+      position: relative;
+    }
+
+    /* 심해 물결 및 입자 배경 */
+    .deep-particles {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      background-image:
+        radial-gradient(circle at 20% 30%, rgba(60, 255, 225, 0.06) 1px, transparent 1.5px),
+        radial-gradient(circle at 75% 65%, rgba(60, 255, 225, 0.05) 1.5px, transparent 2px),
+        radial-gradient(circle at 45% 85%, rgba(255, 255, 255, 0.04) 1px, transparent 1.5px),
+        radial-gradient(circle at 85% 20%, rgba(60, 255, 225, 0.05) 1px, transparent 1.5px);
+      background-size: 260px 260px;
+      animation: drift 24s linear infinite;
+    }
+
+    @keyframes drift {
+      0% { transform: translateY(0); }
+      100% { transform: translateY(-260px); }
+    }
+
+    main, section, footer {
+      position: relative;
+      z-index: 1;
+    }
+
+    h1, h2, h3 {
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      line-height: 1.3;
+    }
+
+    /* 단일 강조 버튼 */
+    .cta-button {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 15px 34px;
+      background-color: var(--accent);
+      color: var(--bg-dark);
+      font-size: 1rem;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-decoration: none;
+      border-radius: 999px;
+      border: none;
+      cursor: pointer;
+      box-shadow: 0 0 24px rgba(60, 255, 225, 0.35);
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .cta-button:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 0 34px rgba(60, 255, 225, 0.55);
+    }
+
+    .cta-button:active {
+      transform: translateY(0);
+    }
+
+    /* 1. 첫 화면: 게임 이름, 대표 문구, 버튼 하나만 배치 */
+    .hero {
+      position: relative;
+      width: 100%;
+      min-height: 100vh;
+      min-height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 24px;
+      background:
+        radial-gradient(ellipse 36% 75% at 50% 0%, rgba(60, 255, 225, 0.16) 0%, rgba(14, 92, 99, 0.12) 45%, transparent 80%),
+        linear-gradient(180deg, var(--bg-main) 0%, var(--bg-dark) 100%);
+      overflow: hidden;
+    }
+
+    .hero-bg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center;
+      opacity: 0.42;
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    .hero::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle at center, rgba(11, 31, 58, 0.25) 0%, rgba(4, 16, 30, 0.88) 100%);
+      z-index: 1;
+      pointer-events: none;
+    }
+
+    .hero-content {
+      position: relative;
+      z-index: 2;
+      max-width: 680px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 20px;
+    }
+
+    .hero-title {
+      font-size: clamp(2.4rem, 6vw, 4rem);
+      color: var(--text-main);
+      letter-spacing: 0.1em;
+    }
+
+    .hero-tagline {
+      font-size: clamp(1.25rem, 3vw, 1.75rem);
+      font-weight: 400;
+      color: var(--text-muted);
+      letter-spacing: 0.08em;
+      margin-bottom: 12px;
+    }
+
+    /* 공통 컨테이너 */
+    .container {
+      width: 100%;
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 88px 24px;
+    }
+
+    .section-divider {
+      border: 0;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, var(--border-line), transparent);
+      max-width: 960px;
+      margin: 0 auto;
+    }
+
+    .section-title {
+      font-size: clamp(1.5rem, 3vw, 2rem);
+      margin-bottom: 36px;
+      color: var(--text-main);
+    }
+
+    /* 2. 한눈에 소개 */
+    .intro-lead {
+      background-color: var(--bg-dark);
+      border-left: 3px solid var(--accent);
+      padding: 20px 24px;
+      margin-bottom: 40px;
+    }
+
+    .intro-lead strong {
+      display: block;
+      font-size: 1.15rem;
+      font-weight: 700;
+      color: var(--text-main);
+      margin-bottom: 6px;
+    }
+
+    .intro-lead p {
+      color: var(--text-muted);
+    }
+
+    .intro-grid {
+      display: grid;
+      grid-template-columns: 1fr 1.15fr;
+      gap: 40px;
+      align-items: center;
+    }
+
+    .concept-frame {
+      width: 100%;
+      aspect-ratio: 16 / 10;
+      background:
+        radial-gradient(ellipse 40% 80% at 50% 0%, rgba(60, 255, 225, 0.2), transparent 75%),
+        linear-gradient(180deg, var(--bg-sub) 0%, var(--bg-dark) 100%);
+      border: 1px solid var(--border-line);
+      overflow: hidden;
+      position: relative;
+    }
+
+    .concept-frame img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .concept-caption {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      margin-top: 8px;
+      opacity: 0.75;
+    }
+
+    .intro-text h2 {
+      font-size: clamp(1.35rem, 2.5vw, 1.75rem);
+      margin-bottom: 20px;
+    }
+
+    .intro-sentences p {
+      color: var(--text-main);
+      margin-bottom: 8px;
+      font-size: 1.05rem;
+    }
+
+    .keyword-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 24px;
+    }
+
+    .keyword-tag {
+      background-color: var(--bg-dark);
+      border: 1px solid var(--border-line);
+      color: var(--text-muted);
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 0.9rem;
+      letter-spacing: 0.04em;
+    }
+
+    /* 3. 특징 */
+    .cards-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 20px;
+    }
+
+    .feature-card {
+      background-color: var(--bg-dark);
+      border: 1px solid var(--border-line);
+      padding: 28px 24px;
+    }
+
+    .feature-card h3 {
+      font-size: 1.15rem;
+      margin-bottom: 14px;
+      color: var(--text-main);
+    }
+
+    .feature-card p {
+      color: var(--text-muted);
+      font-size: 0.98rem;
+    }
+
+    .feature-card strong {
+      color: var(--text-main);
+      font-weight: 600;
+    }
+
+    .meta-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 20px;
+      margin-top: 20px;
+    }
+
+    .meta-card {
+      background-color: rgba(18, 58, 90, 0.35);
+      border: 1px solid var(--border-line);
+      padding: 20px 24px;
+      display: flex;
+      gap: 14px;
+      align-items: flex-start;
+    }
+
+    .meta-icon {
+      font-size: 1.35rem;
+      line-height: 1.2;
+    }
+
+    .meta-card strong {
+      display: block;
+      font-weight: 700;
+      margin-bottom: 4px;
+      color: var(--text-main);
+    }
+
+    .meta-card p {
+      font-size: 0.92rem;
+      color: var(--text-muted);
+    }
+
+    /* 4. 한 판의 흐름 */
+    .flow-card {
+      background-color: var(--bg-dark);
+      border: 1px solid var(--border-line);
+      padding: 28px 24px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .flow-card h3 {
+      font-size: 1.15rem;
+      margin-bottom: 12px;
+      color: var(--text-main);
+    }
+
+    .flow-card p {
+      color: var(--text-muted);
+      font-size: 0.98rem;
+      margin-bottom: 20px;
+    }
+
+    .flow-time {
+      display: inline-block;
+      align-self: flex-start;
+      padding: 4px 12px;
+      background-color: var(--bg-sub);
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: var(--text-main);
+      letter-spacing: 0.04em;
+    }
+
+    .flow-note {
+      margin-top: 16px;
+      font-size: 0.88rem;
+      color: var(--text-muted);
+    }
+
+    /* 5. 로드맵과 개발자 한마디 */
+    .table-wrap {
+      width: 100%;
+      overflow-x: auto;
+      margin-bottom: 40px;
+    }
+
+    .roadmap-table {
+      width: 100%;
+      border-collapse: collapse;
+      background-color: var(--bg-dark);
+      border: 1px solid var(--border-line);
+    }
+
+    .roadmap-table th,
+    .roadmap-table td {
+      padding: 16px 20px;
+      text-align: left;
+      border-bottom: 1px solid var(--border-line);
+    }
+
+    .roadmap-table th {
+      background-color: var(--bg-sub);
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      color: var(--text-main);
+    }
+
+    .roadmap-table td {
+      color: var(--text-muted);
+    }
+
+    .roadmap-table td:first-child {
+      color: var(--text-main);
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    .dev-note-title {
+      font-size: 1.15rem;
+      margin-bottom: 14px;
+    }
+
+    .dev-quote {
+      background-color: var(--bg-dark);
+      border-left: 3px solid var(--bg-teal);
+      padding: 20px 24px;
+      color: var(--text-main);
+      font-size: 1.05rem;
+    }
+
+    /* 6. 자주 묻는 질문 */
+    .faq-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .faq-item {
+      background-color: var(--bg-dark);
+      border: 1px solid var(--border-line);
+    }
+
+    .faq-question {
+      width: 100%;
+      background: none;
+      border: none;
+      color: var(--text-main);
+      font-family: inherit;
+      font-size: 1.08rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-align: left;
+      padding: 20px 24px;
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .faq-question:hover {
+      background-color: rgba(18, 58, 90, 0.35);
+    }
+
+    .faq-icon {
+      display: inline-block;
+      width: 10px;
+      height: 10px;
+      border-right: 2px solid var(--text-muted);
+      border-bottom: 2px solid var(--text-muted);
+      transform: rotate(45deg);
+      transition: transform 0.2s ease;
+      flex-shrink: 0;
+    }
+
+    .faq-item.is-open .faq-icon {
+      transform: rotate(-135deg);
+    }
+
+    .faq-answer {
+      display: none;
+      padding: 0 24px 20px 24px;
+      color: var(--text-muted);
+      font-size: 0.98rem;
+      border-top: 1px solid rgba(60, 255, 225, 0.08);
+      padding-top: 16px;
+    }
+
+    .faq-item.is-open .faq-answer {
+      display: block;
+    }
+
+    /* 7. 하단 버튼 영역 */
+    .cta-section {
+      text-align: center;
+      padding: 88px 24px 96px;
+    }
+
+    .cta-box {
+      max-width: 640px;
+      margin: 0 auto;
+      background-color: var(--bg-dark);
+      border: 1px solid var(--border-line);
+      padding: 48px 28px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .app-icon-wrap {
+      width: 76px;
+      height: 76px;
+      border-radius: 18px;
+      background-color: var(--bg-main);
+      border: 1px solid var(--border-line);
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 4px;
+    }
+
+    .app-icon-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .cta-title {
+      font-size: 1.15rem;
+      color: var(--text-main);
+    }
+
+    .cta-desc {
+      color: var(--text-muted);
+      font-size: 0.95rem;
+      margin-bottom: 12px;
+    }
+
+    .footer-notice {
+      text-align: center;
+      padding: 28px 24px 48px;
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      opacity: 0.7;
+    }
+
+    /* 반응형 레이아웃 */
+    @media (max-width: 768px) {
+      .container {
+        padding: 64px 20px;
+      }
+
+      .intro-grid {
+        grid-template-columns: 1fr;
+        gap: 24px;
+      }
+
+      .cards-grid,
+      .meta-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .roadmap-table th,
+      .roadmap-table td {
+        padding: 12px 14px;
+        font-size: 0.92rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="deep-particles" aria-hidden="true"></div>
+
+  <!-- 1. 첫 화면 -->
+  <header class="hero">
+    <img src="images/cover.png" alt="딥 다이브 대표 이미지" class="hero-bg" onerror="this.style.display='none'" />
+    <div class="hero-content">
+      <h1 class="hero-title">딥 다이브 v1</h1>
+      <p class="hero-tagline">숨어라. 3분만.</p>
+      <a href="mailto:jay@jellyportal.co.kr" class="cta-button">문의 메일 보내기</a>
+    </div>
+  </header>
+
+  <main>
+    <!-- 2. 게임 소개 -->
+    <section class="container" id="intro">
+      <div class="intro-lead">
+        <strong>딥 다이브는 숨어서 살아남는 3분짜리 심해 미로다.</strong>
+        <p>포식자를 피해 심해 미로를 빠져나간다.</p>
+      </div>
+
+      <div class="intro-grid">
+        <div>
+          <div class="concept-frame">
+            <img src="images/cover.png" alt="콘셉트 이미지 (AI 생성)" onerror="this.style.display='none'" />
+          </div>
+          <p class="concept-caption">콘셉트 이미지 (AI 생성)</p>
+        </div>
+
+        <div class="intro-text">
+          <h2>싸우지 않는 심해 잠입 퍼즐</h2>
+          <div class="intro-sentences">
+            <p>빛이 닿지 않는 바다 밑, 포식자가 미로를 돈다.</p>
+            <p>숨고, 미끼를 던지고, 출구를 찾는다.</p>
+            <p>한 판은 3분, 미로는 매번 바뀐다.</p>
+          </div>
+          <div class="keyword-list">
+            <span class="keyword-tag">#숨죽이는</span>
+            <span class="keyword-tag">#미끼</span>
+            <span class="keyword-tag">#미로</span>
+          </div>
         </div>
       </div>
-      <div id="unity-warning"> </div>
-      <div id="unity-footer">
-        <div id="unity-logo-title-footer"></div>
-        <div id="unity-fullscreen-button"></div>
-        <div id="unity-build-title">WebGL_2026</div>
+    </section>
+
+    <hr class="section-divider" />
+
+    <!-- 3. 특징 -->
+    <section class="container" id="features">
+      <h2 class="section-title">특징</h2>
+      <div class="cards-grid">
+        <article class="feature-card">
+          <h3>🫧 싸우지 않는다</h3>
+          <p>포식자가 옆을 지나갈 때 해초 뒤에서 손을 떼고 기다린다. <strong>숨죽이는</strong> 긴장이 이 게임의 전부.</p>
+        </article>
+        <article class="feature-card">
+          <h3>🎣 미끼를 던진다</h3>
+          <p>도구는 공격이 아니라 유인. 미끼로 포식자를 돌려세우는 <strong>아슬아슬한</strong> 몇 초.</p>
+        </article>
+        <article class="feature-card">
+          <h3>🧭 매번 다른 미로</h3>
+          <p>길은 외울 수 없다. <strong>고요한</strong> 바다에서 3분, 끝나면 한 판 더.</p>
+        </article>
       </div>
-    </div>
-    <script>
-      var canvas = document.querySelector("#unity-canvas");
 
-      // Shows a temporary message banner/ribbon for a few seconds, or
-      // a permanent error message on top of the canvas if type=='error'.
-      // If type=='warning', a yellow highlight color is used.
-      // Modify or remove this function to customize the visually presented
-      // way that non-critical warnings and error messages are presented to the
-      // user.
-      function unityShowBanner(msg, type) {
-        var warningBanner = document.querySelector("#unity-warning");
-        function updateBannerVisibility() {
-          warningBanner.style.display = warningBanner.children.length ? 'block' : 'none';
-        }
-        var div = document.createElement('div');
-        div.innerHTML = msg;
-        warningBanner.appendChild(div);
-        if (type == 'error') div.style = 'background: red; padding: 10px;';
-        else {
-          if (type == 'warning') div.style = 'background: yellow; padding: 10px;';
-          setTimeout(function() {
-            warningBanner.removeChild(div);
-            updateBannerVisibility();
-          }, 5000);
-        }
-        updateBannerVisibility();
-      }
+      <div class="meta-grid">
+        <div class="meta-card">
+          <span class="meta-icon" aria-hidden="true">🎮</span>
+          <div>
+            <strong>핵심 메커닉</strong>
+            <p>잠입, 미끼 유인, 랜덤 미로</p>
+          </div>
+        </div>
+        <div class="meta-card">
+          <span class="meta-icon" aria-hidden="true">🛠️</span>
+          <div>
+            <strong>개발 도구</strong>
+            <p>Unity, C#, Aseprite, FMOD</p>
+          </div>
+        </div>
+        <div class="meta-card">
+          <span class="meta-icon" aria-hidden="true">📱</span>
+          <div>
+            <strong>플랫폼과 출시</strong>
+            <p>Android, iOS<br />2027 상반기 데모</p>
+          </div>
+        </div>
+      </div>
+    </section>
 
-      var buildUrl = "Build";
-      var loaderUrl = buildUrl + "/docs.loader.js";
-      var config = {
-        arguments: [],
-        dataUrl: buildUrl + "/docs.data",
-        frameworkUrl: buildUrl + "/docs.framework.js",
-        codeUrl: buildUrl + "/docs.wasm",
-        streamingAssetsUrl: "StreamingAssets",
-        companyName: "DefaultCompany",
-        productName: "WebGL_2026",
-        productVersion: "1.0",
-        showBanner: unityShowBanner,
-        // errorHandler: function(err, url, line) {
-        //    alert("error " + err + " occurred at line " + line);
-        //    // Return 'true' if you handled this error and don't want Unity
-        //    // to process it further, 'false' otherwise.
-        //    return true;
-        // },
-      };
+    <hr class="section-divider" />
 
-      // By default, Unity keeps WebGL canvas render target size matched with
-      // the DOM size of the canvas element (scaled by window.devicePixelRatio)
-      // Set this to false if you want to decouple this synchronization from
-      // happening inside the engine, and you would instead like to size up
-      // the canvas DOM size and WebGL render target sizes yourself.
-      // config.matchWebGLToCanvasSize = false;
+    <!-- 4. 한 판의 흐름 -->
+    <section class="container" id="flow">
+      <h2 class="section-title">한 판의 흐름</h2>
+      <div class="cards-grid">
+        <article class="flow-card">
+          <div>
+            <h3>1 숨는다</h3>
+            <p>포식자가 다가오면 해초 뒤에서 손을 떼고 기다린다.</p>
+          </div>
+          <span class="flow-time">시작 60초</span>
+        </article>
+        <article class="flow-card">
+          <div>
+            <h3>2 던진다</h3>
+            <p>막다른 길에서는 미끼로 포식자를 따돌린다.</p>
+          </div>
+          <span class="flow-time">120초</span>
+        </article>
+        <article class="flow-card">
+          <div>
+            <h3>3 빠져나간다</h3>
+            <p>출구 앞 마지막 추격. 3분 안에 탈출한다.</p>
+          </div>
+          <span class="flow-time">150초부터</span>
+        </article>
+      </div>
+      <p class="flow-note">의도한 흐름. 실제 플레이와 다를 수 있음.</p>
+    </section>
 
-      // If you would like all file writes inside Unity Application.persistentDataPath
-      // directory to automatically persist so that the contents are remembered when
-      // the user revisits the site the next time, uncomment the following line:
-      // config.autoSyncPersistentDataPath = true;
-      // This autosyncing is currently not the default behavior to avoid regressing
-      // existing user projects that might rely on the earlier manual
-      // JS_FileSystem_Sync() behavior, but in future Unity version, this will be
-      // expected to change.
+    <hr class="section-divider" />
 
-      if (/iPhone|iPad|iPod|Android/i.test(navigator.userAgent)) {
-        // Mobile device style: fill the whole browser client area with the game canvas:
+    <!-- 5. 로드맵과 개발자 한마디 -->
+    <section class="container" id="roadmap">
+      <h2 class="section-title">로드맵</h2>
+      <div class="table-wrap">
+        <table class="roadmap-table">
+          <thead>
+            <tr>
+              <th>단계</th>
+              <th>결과물</th>
+              <th>상태</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>지금</td>
+              <td>한 판이 끝까지 돌아가는 프로토타입</td>
+              <td>개발 중</td>
+            </tr>
+            <tr>
+              <td>2027 상반기</td>
+              <td>미로 3종이 들어간 데모</td>
+              <td>데모 예정</td>
+            </tr>
+            <tr>
+              <td>미정</td>
+              <td>정식 출시</td>
+              <td>미정</td>
+            </tr>
+            <tr>
+              <td>출시 이후</td>
+              <td>새 미로 테마, 새 포식자</td>
+              <td>계획</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
 
-        var meta = document.createElement('meta');
-        meta.name = 'viewport';
-        meta.content = 'width=device-width, height=device-height, initial-scale=1.0, user-scalable=no, shrink-to-fit=yes';
-        document.getElementsByTagName('head')[0].appendChild(meta);
-        document.querySelector("#unity-container").className = "unity-mobile";
-        canvas.className = "unity-mobile";
+      <h3 class="dev-note-title">개발자 한마디</h3>
+      <blockquote class="dev-quote">
+        혼자 만들고 있습니다. 숨어서 기다리는 3분이 재미있는지 확인하고 싶습니다.
+      </blockquote>
+    </section>
 
-        // To lower canvas resolution on mobile devices to gain some
-        // performance, uncomment the following line:
-        // config.devicePixelRatio = 1;
+    <hr class="section-divider" />
 
+    <!-- 6. 자주 묻는 질문 -->
+    <section class="container" id="faq">
+      <h2 class="section-title">자주 묻는 질문</h2>
+      <div class="faq-list">
+        <div class="faq-item">
+          <button type="button" class="faq-question" aria-expanded="false">
+            <span>어떤 게임인가요?</span>
+            <span class="faq-icon" aria-hidden="true"></span>
+          </button>
+          <div class="faq-answer">
+            포식자를 피해 심해 미로를 헤엄쳐 출구를 찾는 잠입 퍼즐. 싸우는 수단은 없다.
+          </div>
+        </div>
 
-      } else {
-        // Desktop style: Render the game canvas in a window that can be maximized to fullscreen:
-        canvas.style.width = "480px";
-        canvas.style.height = "854px";
-      }
+        <div class="faq-item">
+          <button type="button" class="faq-question" aria-expanded="false">
+            <span>한 판은 얼마나 걸리나요?</span>
+            <span class="faq-icon" aria-hidden="true"></span>
+          </button>
+          <div class="faq-answer">
+            3분 안팎. 짧게 여러 판 하는 구조.
+          </div>
+        </div>
 
-      document.querySelector("#unity-loading-bar").style.display = "block";
+        <div class="faq-item">
+          <button type="button" class="faq-question" aria-expanded="false">
+            <span>어떤 기기에서 할 수 있나요?</span>
+            <span class="faq-icon" aria-hidden="true"></span>
+          </button>
+          <div class="faq-answer">
+            Android와 iOS. PC 버전은 미정.
+          </div>
+        </div>
 
-      var script = document.createElement("script");
-      script.src = loaderUrl;
-      script.onload = () => {
-        createUnityInstance(canvas, config, (progress) => {
-          document.querySelector("#unity-progress-bar-full").style.width = 100 * progress + "%";
-              }).then((unityInstance) => {
-                document.querySelector("#unity-loading-bar").style.display = "none";
-                document.querySelector("#unity-fullscreen-button").onclick = () => {
-                  unityInstance.SetFullscreen(1);
-                };
+        <div class="faq-item">
+          <button type="button" class="faq-question" aria-expanded="false">
+            <span>언제 해 볼 수 있나요?</span>
+            <span class="faq-icon" aria-hidden="true"></span>
+          </button>
+          <div class="faq-answer">
+            2027 상반기에 데모 예정. 정식 출시일은 미정.
+          </div>
+        </div>
 
-              }).catch((message) => {
-                alert(message);
-              });
-            };
+        <div class="faq-item">
+          <button type="button" class="faq-question" aria-expanded="false">
+            <span>가격은 얼마인가요?</span>
+            <span class="faq-icon" aria-hidden="true"></span>
+          </button>
+          <div class="faq-answer">
+            미정.
+          </div>
+        </div>
+      </div>
+    </section>
 
-      document.body.appendChild(script);
+    <hr class="section-divider" />
 
-    </script>
-  </body>
+    <!-- 7. 하단 버튼 및 안내 -->
+    <section class="cta-section" id="contact">
+      <div class="cta-box">
+        <div class="app-icon-wrap">
+          <img src="images/icon.png" alt="딥 다이브 아이콘" onerror="this.style.display='none'" />
+        </div>
+        <strong class="cta-title">⬇️ 데모 받기</strong>
+        <p class="cta-desc">데모 준비 중. 공개되면 이 자리에 링크가 들어감.</p>
+        <a href="mailto:jay@jellyportal.co.kr" class="cta-button">문의 메일 보내기</a>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer-notice">
+    수업용 예시 페이지. 딥 다이브는 가상의 게임이며 이미지는 AI로 만든 콘셉트 이미지.
+  </footer>
+
+  <script>
+    document.querySelectorAll('.faq-question').forEach(function (button) {
+      button.addEventListener('click', function () {
+        const item = this.parentElement;
+        const isOpen = item.classList.toggle('is-open');
+        this.setAttribute('aria-expanded', String(isOpen));
+      });
+    });
+  </script>
+</body>
 </html>
